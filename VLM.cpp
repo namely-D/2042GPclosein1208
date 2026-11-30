@@ -1769,6 +1769,40 @@ void R5()
     cout << "Non-Fiction Rollover Balance: " << readers[index].NonFiction << endl;
 }
 
+void R6(int &option)
+{
+    string ans;
+    do
+    {
+        cout << "Would you like to exit now? (Y/N): ";
+        cin >> ans; //user input
+
+        if (ans == "Y" || ans == "y")
+        {
+            cout << "Group Member: \n";
+            cout << "WONG Yam Chung 25015029A   A02A\n";
+            cout << "KWAN Sze Man   25036800A   A02A\n";
+            cout << "CHEN Jinxiang  25040155A   A02B\n";
+            cout << "FU Kei Leung   25099927A   A02B\n";
+            cout << "CHOW Nok Hei   25201465A   A02A\n";
+            cout << "NG Lap Yin     25204013A   A02C\n";
+            option = 6;
+            cout << "Goodbye!";
+            break;
+        }
+        else if (ans == "N" || ans == "n")
+        {
+            option = 1; //option != 6, back to main menu
+            break;
+        }
+        else
+        {
+            cout << "Please type your option again!" << endl;
+        }
+
+    } while (ans != "Y" || ans != "y" || ans != "N" || ans != "n");
+}
+
 int main()
 {
     Student testStudent;
