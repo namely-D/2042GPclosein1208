@@ -1866,7 +1866,7 @@ int main()
                 break;
 
             case 6:
-                R6();
+                R6(option);
                 break;
 
             default:
