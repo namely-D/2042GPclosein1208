@@ -1753,11 +1753,11 @@ int main()
                 break;
 
             case 5:
-                cout << "R5 is not implemented yet.\n";
+                R5();
                 break;
 
             case 6:
-                cout << "Goodbye!\n";
+                R6();
                 break;
 
             default:
