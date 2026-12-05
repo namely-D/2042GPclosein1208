@@ -1696,7 +1696,13 @@ int main()
 
     int option = 0;
 
-    cout << "Welcome!\n";
+    cout << "\n\n";
+    cout << "      ___\n";
+    cout << "     (o o)\n";
+    cout << "    (  V  )\n";
+    cout << "     (___)\n\n";
+    cout << "  Hoot hoot! Welcome to VLM!\n";
+    cout << "  Books don't read themselves... yet.\n\n";
 
     do
     {
