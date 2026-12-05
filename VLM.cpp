@@ -166,12 +166,10 @@ string calculateDueDate(string date)
 
 void R1()
 {
-    // Clear previous data
     readers.clear();
     borrowings.clear();
     transactions.clear();
 
-    // R1.1 Load Reader Account Records
     readers.push_back({
         "202456734", "8066778JW14",
         "WONG Claire", 0, 0, 100
@@ -192,7 +190,6 @@ void R1()
         "CHEUNG Alice", 0, 0, 1000
     });
 
-    // Load Borrowing Records
     borrowings.push_back({
         "202211843", "F01", "", "", false
     });
@@ -219,7 +216,6 @@ void R1()
 
     cout << "Starting data loaded successfully!" << endl;
 
-    // R1.2 Set System Date
     cout << "\n*** Set System Date ***\n";
 
     int count = 0;
@@ -250,7 +246,6 @@ void R1()
 
     systemDate = date;
 
-    // Update all borrowing records
     for (int i = 0; i < borrowings.size(); i++)
     {
         borrowings[i].BorrowingDate = systemDate;
@@ -266,11 +261,9 @@ void R1()
 
 void R2()
 {
-    // Copy the original data
     vector<Reader> sortedReaders = readers;
     vector<Borrowing> sortedBorrowings = borrowings;
 
-    // Sort reader accounts by name
     for (int i = 0; i < sortedReaders.size(); i++)
     {
         for (int j = i + 1; j < sortedReaders.size(); j++)
@@ -472,7 +465,6 @@ void R3()
 
         if (confirmation())
         {
-            // Delete borrowing records
             for (int i = 0; i < borrowings.size(); )
             {
                 if (borrowings[i].ReaderID == ID)
@@ -485,7 +477,6 @@ void R3()
                 }
             }
 
-            // Delete transaction records that belong to the closed account.
             for (int i = 0; i < transactions.size(); )
             {
                 if (transactions[i].readerID == ID)
@@ -498,7 +489,6 @@ void R3()
                 }
             }
 
-            // Delete reader account
             readers.erase(readers.begin() + index);
 
             cout << "Reader account closed successfully.\n";
@@ -509,7 +499,6 @@ void R3()
         }
     }
 
-    // Open Reader Account
     else
     {
         cout << "\n*** Open Reader Account ***\n";
@@ -541,7 +530,6 @@ void R3()
             bool institutionValid = true;
             bool sequentialValid = true;
 
-            // Check reader name
             size_t space = name.find(' ');
 
             if (name.empty() || name.length() > 30 ||
@@ -562,7 +550,6 @@ void R3()
                 }
             }
 
-            // Check Institutional ID
             if (institution.length() != 2 ||
                 institution[0] < '0' || institution[0] > '9' ||
                 institution[1] < '0' || institution[1] > '9' ||
@@ -572,7 +559,6 @@ void R3()
                 institutionValid = false;
             }
 
-            // Check Sequential Number
             if (sequential.length() != 5)
             {
                 sequentialValid = false;
@@ -622,7 +608,6 @@ void R3()
                 continue;
             }
 
-            // Generate Library Card Number
             string card = institution + sequential
                           + "J" + name[0] + "1";
 
@@ -638,7 +623,6 @@ void R3()
                 continue;
             }
 
-            // Create new reader
             Reader newReader;
 
             newReader.ID = generateReaderID();
@@ -1594,9 +1578,9 @@ void R4()
     cout << "Reader ID does not exist.\n";
 }
 
- void R5 ()
- {
-	string readerID;
+void R5 ()
+{
+    string readerID;
 	cout << "ENTER YOUR READER ID : ";
 	getline (cin,readerID);
 
@@ -1712,7 +1696,7 @@ void R4()
          << ": " << readers[index].NonFiction << endl;
 
 	}
- }
+}
 
 void R6(int &option)
 {
