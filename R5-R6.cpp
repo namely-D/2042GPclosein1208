@@ -74,9 +74,9 @@ void R5()
     // 5. 显示 Reader Account Summary 账户摘要
     cout << divider << endl;
     cout << "Reader Account Summary:\n";
-    cout << "Total Reading Points Balance: " << readers[index].Points << endl;
-    cout << "Fiction Rollover Balance: " << readers[index].Fiction << endl;
-    cout << "Non-Fiction Rollover Balance: " << readers[index].NonFiction << endl;
+    cout << left << setw(60) << "Total Reading Points Balance " << ": " << readers[index].Points << endl;
+    cout << left << setw(60) << "Fiction Rollover Balance " << ": " << readers[index].Fiction << endl;
+    cout << left << setw(60) << "Non-Fiction Rollover Balance " << ": " << readers[index].NonFiction << endl;
 }
 
 
