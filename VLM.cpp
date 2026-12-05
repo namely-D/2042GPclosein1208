@@ -1581,121 +1581,76 @@ void R4()
 void R5 ()
 {
     string readerID;
-	cout << "ENTER YOUR READER ID : ";
-	getline (cin,readerID);
+	cout << "Please enter Reader ID: ";
+	getline(cin, readerID);
 
 	int index = findReader(readerID);
-
-	string statementDate =
-        systemDate.substr(8, 2) + "-" +
-        systemDate.substr(5, 2) + "-" +
-        systemDate.substr(0, 4);
-
-	if(index == -1)
+	if (index == -1)
 	{
-		cout << "Reader does not exits . " << endl;
-		return;
+    	cout << "Reader ID does not exist.\n";
+    	return;
 	}
-	else
+
+	string year = systemDate.substr(0, 4);
+	string month = systemDate.substr(5, 2);
+	string day = systemDate.substr(8, 2);
+	string divider(68, '-');
+
+	cout << "\nReader Name: " << readers[index].Name << endl;
+	cout << "Reader ID: " << readers[index].ID << endl;
+	cout << "Library Card Number: " << readers[index].CardNumber << endl;
+	cout << "Statement Date: " << day << "-" << month << "-" << year << endl;
+
+	cout << endl << divider << endl;
+	cout << "Transactions:\n";
+	cout << left
+    	<< setw(18) << "Type"
+    	<< setw(18) << "Reading Points"
+    	<< "Description" << endl;
+
+	for (size_t i = 0; i < transactions.size(); i++)
 	{
-		cout << "\n***Reader Statement***\n";
-		cout << "Reader Name :" << readers[index].Name << endl;
-		cout << "Reader ID : " << readers[index].ID  << endl;
-		cout << "Library Card Number : " << readers[index].CardNumber << endl;
-		cout << "Statement Date : " << systemDate << endl;
-		
-		cout << "------------------------------------------------------------\n" << endl;
-
-		cout << "Transactions:" << endl;
-		cout << left << setw(15) << "Type" << setw(15) << "Reading Point" << setw(15) << "Description" << endl;
-		bool transactionFound = false;
-
-    for (int i = 0; i < transactions.size(); i++)
-    {
-        if (transactions[i].readerID == readerID)
-        {
-            cout << left
-                 << setw(15) << transactions[i].type
-                 << setw(15) << transactions[i].points
-                 << transactions[i].description
-                 << endl;
-
-            transactionFound = true;
-        }
-    }
-
-    if (transactionFound == false)
-    {
-        cout << "No transaction records." << endl;
-    }
-
-    cout << "------------------------------------------------------------\n";
-
-    cout << "Borrowing History:\n";
-
-    cout << left
-         << setw(18) << "eBook ID"
-         << setw(18) << "Title"
-         << setw(18) << "Borrowing"
-         << "Due"
-         << endl;
-
-    cout << left
-         << setw(18) << ""
-         << setw(18) << ""
-         << setw(18) << "Date"
-         << "Date"
-         << endl;
-
-    bool borrowingFound = false;
-
-    for (int i = 0; i < borrowings.size(); i++)
-    {
-        if (borrowings[i].ReaderID == readerID)
-        {
-            const EBook* book =
-                findEBook(borrowings[i].eBookID);
-
-            string title = "";
-
-            if (book != nullptr)
-            {
-                title = book->title;
-            }
-
-            cout << left
-                 << setw(18) << borrowings[i].eBookID
-                 << setw(18) << title
-                 << setw(18) << borrowings[i].BorrowingDate
-                 << borrowings[i].DueDate
-                 << endl;
-
-            borrowingFound = true;
-        }
-    }
-
-    if (borrowingFound == false)
-    {
-        cout << "No borrowing records." << endl;
-    }
-
-    cout << "------------------------------------------------------------\n";
-
-    cout << "Reader Account Summary:\n";
-
-    cout << left
-         << setw(42) << "Total Reading Points Balance"
-         << ": " << readers[index].Points << endl;
-
-    cout << left
-         << setw(42) << "Fiction Rollover Balance"
-         << ": " << readers[index].Fiction << endl;
-
-    cout << left
-         << setw(42) << "Non-Fiction Rollover Balance"
-         << ": " << readers[index].NonFiction << endl;
-
+    	if (transactions[i].readerID == readerID)
+    	{
+        	cout << setw(18) << transactions[i].type
+            	<< setw(18) << transactions[i].points
+            	<< transactions[i].description << endl;
+    	}
 	}
+
+	cout << endl << divider << endl;
+	cout << "Borrowing History:\n";
+	cout << setw(10) << "eBook ID"
+    	<< setw(27) << "Title"
+    	<< setw(18) << "Borrowing Date"
+    	<< "Due Date" << endl;
+
+	for (size_t i = 0; i < borrowings.size(); i++)
+	{
+    	if (borrowings[i].ReaderID == readerID)
+    	{
+        	string title = "Unknown";
+        	for (size_t j = 0; j < EBOOKS.size(); j++)
+        	{
+            	if (EBOOKS[j].ID == borrowings[i].eBookID)
+            	{
+                	title = EBOOKS[j].title;
+                	break;
+            	}
+        	}
+
+        	cout << setw(10) << borrowings[i].eBookID
+            	<< setw(27) << title
+            	<< setw(18) << borrowings[i].BorrowingDate
+            	<< borrowings[i].DueDate << endl;
+    	}
+	}
+
+	cout << divider << endl;
+	cout << "Reader Account Summary:\n";
+	cout << left << setw(60) << "Total Reading Points Balance " << ": " << readers[index].Points << endl;
+	cout << left << setw(60) << "Fiction Rollover Balance " << ": " << readers[index].Fiction << endl;
+	cout << left << setw(60) << "Non-Fiction Rollover Balance " << ": " << readers[index].NonFiction << endl;
 }
 
 void R6(int &option)
