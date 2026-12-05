@@ -12,46 +12,17 @@
 using namespace std;
 
 
-class Student
+class Reader
 {
 public:
-    Student()
-    {
-        ID = 0;
-        Name = "";
-    }
-
-    int setID()
-    {
-        ID = 9178;
-        return ID;
-    }
-
-    bool checkACnum(int inputACnum)
-    {
-        if (ID == inputACnum)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
-
-private:
-    int ID;
-    string Name;
-};
-
-struct Reader
-{
     string ID;
     string CardNumber;
     string Name;
     int Fiction;
     int NonFiction;
     int Points;
+
+    void addPoints(int amount) { Points += amount; }
 };
 
 struct Borrowing
@@ -354,7 +325,9 @@ string generateReaderID()
 
     do
     {
-        int number = rand() % 100000;
+        int number = 0;
+        for (int i = 0; i < 5; i++)
+            number = number * 10 + rand() % 10;
 
         stringstream result;
 
@@ -398,7 +371,7 @@ bool checkCardNumber(string card)
 {
     for (int i = 0; i < readers.size(); i++)
     {
-        if (readers[i].CardNumber == card)
+        if (readers[i].CardNumber.substr(2, 5) == card.substr(2, 5))
         {
             return true;
         }
@@ -414,7 +387,7 @@ bool confirmation()
     while (true)
     {
         cout << "Please confirm (Y/N): ";
-        getline(cin, answer);
+        if (!getline(cin, answer)) return false;
 
         if (answer == "Y" || answer == "y")
         {
@@ -617,7 +590,7 @@ void R3()
             {
                 count++;
                 cout << "Library Card already exists.\n";
-                cout << "Please use a different Institution/Sequential combination.\n";
+                cout << "Please use a different Sequential Number.\n";
                 cout << "You have " << (3 - count)
                      << " attempt(s) left.\n";
                 continue;
@@ -747,7 +720,7 @@ int readIntInRange(const string& prompt, int minValue, int maxValue)
     {
         int value = readInt(prompt);
 
-        if (value == -1)
+        if (!cin)
         {
             return -1; 
         }
@@ -799,7 +772,7 @@ bool isValidSequentialNumber(const string& sequential)
 
 bool isValidReaderName(const string& name)
 {
-    if (name.empty() || name.length() > 30)
+    if (name.empty() || name.length() > 30 || name.back() == ' ')
     {
         return false;
     }
@@ -849,7 +822,7 @@ bool cardUsedByOther(const string& cardNumber, const string& excludeReaderID)
     for (int i = 0; i < (int)readers.size(); i++)
     {
         if (readers[i].ID != excludeReaderID &&
-            readers[i].CardNumber == cardNumber)
+            readers[i].CardNumber.substr(2, 5) == cardNumber.substr(2, 5))
         {
             return true;
         }
@@ -889,17 +862,17 @@ void displayReaderRecord(const Reader& reader)
     cout << left
          << setw(12) << "Reader ID"
          << setw(16) << "Library Card"
-         << setw(26) << "Reader Name"
+         << setw(32) << "Reader Name"
          << setw(8)  << "Fiction"
-         << setw(11) << "Non-Fiction"
+         << setw(15) << "Non-Fiction"
          << setw(8)  << "Points" << endl;
 
     cout << left
          << setw(12) << reader.ID
          << setw(16) << reader.CardNumber
-         << setw(26) << reader.Name
+         << setw(32) << reader.Name
          << setw(8)  << reader.Fiction
-         << setw(11) << reader.NonFiction
+         << setw(15) << reader.NonFiction
          << setw(8)  << reader.Points << endl;
 }
 
@@ -981,51 +954,6 @@ void addTransaction(const string& readerID,
     record.date = systemDate;
 
     transactions.push_back(record);
-}
-
-void eraseBorrowingsForReader(const string& readerID)
-{
-    for (int i = 0; i < (int)borrowings.size(); )
-    {
-        if (borrowings[i].ReaderID == readerID)
-        {
-            borrowings.erase(borrowings.begin() + i);
-        }
-        else
-        {
-            i++;
-        }
-    }
-}
-
-void eraseReaderForTest(const string& readerID)
-{
-    for (int i = 0; i < (int)readers.size(); )
-    {
-        if (readers[i].ID == readerID)
-        {
-            readers.erase(readers.begin() + i);
-        }
-        else
-        {
-            i++;
-        }
-    }
-}
-
-void eraseTransactionsForReader(const string& readerID)
-{
-    for (int i = 0; i < (int)transactions.size(); )
-    {
-        if (transactions[i].readerID == readerID)
-        {
-            transactions.erase(transactions.begin() + i);
-        }
-        else
-        {
-            i++;
-        }
-    }
 }
 
 void editReaderInformation(const string& readerID)
@@ -1190,7 +1118,9 @@ void updateReadingPoints(const string& readerID)
 
     int totalEarned = borrowingBonus + genreBonus;
 
-    readers[index].Points += totalEarned;
+    readers[index].addPoints(totalEarned);
+    if (totalEarned > 0)
+        addTransaction(readerID, "Reading Bonus", totalEarned, "Borrowing and Genre Explorer bonuses");
     readers[index].Fiction = newFictionRollover;
     readers[index].NonFiction = newNonFictionRollover;
 
@@ -1302,7 +1232,7 @@ void redeemGift(const string& readerID)
         return;
     }
 
-    readers[index].Points -= gift->pointsRequired;
+    readers[index].addPoints(-gift->pointsRequired);
 
     string description = "Gift #" + to_string(gift->number)
                          + ": " + gift->description;
@@ -1322,11 +1252,6 @@ void transferPoints(const string& readerID)
         return;
     }
 
-    if (readerID == "9178")
-    {
-        cout << "Test mode does not support transfers to real reader accounts.\n";
-        return;
-    }
 
     cout << "\n*** Transfer Reading Points ***\n";
 
@@ -1345,10 +1270,13 @@ void transferPoints(const string& readerID)
         return;
     }
 
-    int amount = readInt("Reading points to transfer: ");
-
-    if (amount == -1)
+    string amountText = readLine("Reading points to transfer: ");
+    stringstream amountParser(amountText);
+    int amount;
+    string extra;
+    if (!(amountParser >> amount) || (amountParser >> extra))
     {
+        cout << "Invalid amount. Operation aborted.\n";
         return;
     }
 
@@ -1373,8 +1301,8 @@ void transferPoints(const string& readerID)
         return;
     }
 
-    readers[sourceIndex].Points -= amount;
-    readers[targetIndex].Points += amount;
+    readers[sourceIndex].addPoints(-amount);
+    readers[targetIndex].addPoints(amount);
 
     addTransaction(readerID, "Transfer", -amount,
                    "Transfer to " + readers[targetIndex].Name
@@ -1417,7 +1345,7 @@ void redeemOrTransfer(const string& readerID)
         {
             transferPoints(readerID);
         }
-    } while (choice != 3);
+    } while (false);
 }
 
 void replaceLibraryCard(const string& readerID)
@@ -1455,6 +1383,11 @@ void replaceLibraryCard(const string& readerID)
     string newCardNumber =
         cardWithoutCheck + to_string(calculateCheckDigit(cardWithoutCheck));
 
+    if (cardUsedByOther(newCardNumber, readerID))
+    {
+        cout << "Library card number conflicts with another reader.\n";
+        return;
+    }
     readers[index].CardNumber = newCardNumber;
 
     cout << "\nLibrary card replaced successfully.\n";
@@ -1553,28 +1486,6 @@ void R4()
         return;
     }
 
-    if (readerID == "9178")
-    {
-        Reader testReader;
-        testReader.ID = "9178";
-        testReader.CardNumber = "8012345JA13"; 
-        testReader.Name = "TEST User";
-        testReader.Fiction = 0;
-        testReader.NonFiction = 0;
-        testReader.Points = 1000;
-
-        readers.push_back(testReader);
-
-        cout << "Test mode: temporary reader 9178 created.\n";
-        R4MainMenu(readerID);
-
-        eraseBorrowingsForReader(readerID);
-        eraseTransactionsForReader(readerID);
-        eraseReaderForTest(readerID);
-
-        return;
-    }
-
     cout << "Reader ID does not exist.\n";
 }
 
@@ -1659,7 +1570,7 @@ void R6(int &option)
     do
     {
         cout << "Would you like to exit now? (Y/N): ";
-        cin >> ans; //user input
+        if (!getline(cin, ans)) { option = 6; return; }
 
         if (ans == "Y" || ans == "y")
         {
@@ -1684,14 +1595,11 @@ void R6(int &option)
             cout << "Please type your option again!" << endl;
         }
 
-    } while (ans != "Y" || ans != "y" || ans != "N" || ans != "n");
+    } while (true);
 }
 
 int main()
 {
-    Student testStudent;
-    testStudent.setID();
-
     srand(time(0));
 
     int option = 0;
@@ -1711,20 +1619,11 @@ int main()
         cout << "[2] Show All Reader Accounts\n";
         cout << "[3] Open or Close Reader Account\n";
         cout << "[4] Reader Account Operations\n";
-        cout << "[5] Generate Statement\n";
+        cout << "[5] Generate Borrowing and Transaction Statement\n";
         cout << "[6] Credits and Exit\n";
         cout << "***********************************************************\n";
-        cout << "Option (1-6): ";
-
-        if (!(cin >> option))
-        {
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cout << "Invalid option.\n";
-            continue;
-        }
-
-        cin.ignore(10000, '\n');
+        option = readIntInRange("Option (1-6): ", 1, 6);
+        if (!cin) break;
 
         if (option >= 2 && option <= 5 && loaded == false)
         {
