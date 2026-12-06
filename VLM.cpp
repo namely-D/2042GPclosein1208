@@ -1119,8 +1119,6 @@ void updateReadingPoints(const string& readerID)
     int totalEarned = borrowingBonus + genreBonus;
 
     readers[index].addPoints(totalEarned);
-    if (totalEarned > 0)
-        addTransaction(readerID, "Reading Bonus", totalEarned, "Borrowing and Genre Explorer bonuses");
     readers[index].Fiction = newFictionRollover;
     readers[index].NonFiction = newNonFictionRollover;
 
