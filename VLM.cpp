@@ -12,7 +12,7 @@
 using namespace std;
 
 
-class Reader
+class Reader  // Store the account information and reading points of a reader.
 {
 public:
     string ID;
@@ -25,7 +25,7 @@ public:
     void addPoints(int amount) { Points += amount; }
 };
 
-struct Borrowing
+struct Borrowing   // Store one eBook borrowing record.
 {
     string ReaderID;
     string eBookID;
@@ -37,7 +37,7 @@ struct Borrowing
 vector<Reader> readers;
 vector<Borrowing> borrowings;
 
-struct Transaction
+struct Transaction   // Store a reading-points redemption or transfer transaction.
 {
     string readerID;
     string type;
@@ -51,7 +51,7 @@ vector<Transaction> transactions;
 bool loaded = false;
 string systemDate;
 
-bool checkDate(string date)
+bool checkDate(string date)    // Validate a date in YYYY-MM-DD format within 2026.
 {
     if (date.length() != 10)
     {
@@ -101,7 +101,7 @@ bool checkDate(string date)
     return true;
 }
 
-string calculateDueDate(string date)
+string calculateDueDate(string date)    // Calculate the due date by adding 21 days.
 {
     int year = stoi(date.substr(0, 4));
     int month = stoi(date.substr(5, 2));
@@ -135,7 +135,7 @@ string calculateDueDate(string date)
     return result.str();
 }
 
-void R1()
+void R1()    // R1: Load starting data and set the system date.
 {
     readers.clear();
     borrowings.clear();
@@ -230,7 +230,7 @@ void R1()
          << calculateDueDate(systemDate) << endl;
 }
 
-void R2()
+void R2()    // R2: Display reader accounts and outstanding borrowings.
 {
     vector<Reader> sortedReaders = readers;
     vector<Borrowing> sortedBorrowings = borrowings;
@@ -306,7 +306,7 @@ void R2()
     }
 }
 
-int findReader(string ID)
+int findReader(string ID)    // Return the reader index, or -1 if the reader does not exist.
 {
     for (int i = 0; i < readers.size(); i++)
     {
@@ -319,7 +319,7 @@ int findReader(string ID)
     return -1;
 }
 
-string generateReaderID()
+string generateReaderID()    // Generate a unique Reader ID beginning with 2026.
 {
     string ID;
 
@@ -343,7 +343,7 @@ string generateReaderID()
     return ID;
 }
 
-int calculateCheckDigit(string card)
+int calculateCheckDigit(string card)    // Calculate the library card check digit using weights 7, 3 and 1.
 {
     int weights[3] = {7, 3, 1};
 
@@ -367,7 +367,7 @@ int calculateCheckDigit(string card)
     return sum % 10;
 }
 
-bool checkCardNumber(string card)
+bool checkCardNumber(string card)    // Check whether the card sequential number is already in use.
 {
     for (int i = 0; i < readers.size(); i++)
     {
@@ -380,7 +380,7 @@ bool checkCardNumber(string card)
     return false;
 }
 
-bool confirmation()
+bool confirmation()    // Read and validate a Y/N confirmation.
 {
     string answer;
 
@@ -404,7 +404,7 @@ bool confirmation()
     }
 }
 
-void R3()
+void R3()    // R3: Open a new account or close an existing account.
 {
     string ID;
 
@@ -629,7 +629,7 @@ void R3()
     }
 }
 
-struct EBook
+struct EBook     // Store the ID, genre and title of an eBook.
 {
     string ID;
     string genre;
@@ -649,7 +649,7 @@ const vector<EBook> EBOOKS = {
     {"N05", "Non-Fiction", "PHP"}
 };
 
-struct Gift
+struct Gift    // Store gift information and required reading points.
 {
     int number;
     string description;
@@ -662,7 +662,7 @@ const vector<Gift> GIFTS = {
     {3, "Library membership (1 year)", 1000}
 };
 
-bool isAllDigits(const string& text)
+bool isAllDigits(const string& text)     // Check whether a string contains digits only.
 {
     if (text.empty())
     {
@@ -685,7 +685,7 @@ bool containsString(const vector<string>& list, const string& value)
     return find(list.begin(), list.end(), value) != list.end();
 }
 
-int readInt(const string& prompt)
+int readInt(const string& prompt)     // Read and validate an integer input.
 {
     string line;
 
@@ -714,7 +714,7 @@ int readInt(const string& prompt)
     }
 }
 
-int readIntInRange(const string& prompt, int minValue, int maxValue)
+int readIntInRange(const string& prompt, int minValue, int maxValue)      // Read an integer within the specified range.
 {
     while (true)
     {
@@ -748,7 +748,7 @@ string readLine(const string& prompt)
     return line;
 }
 
-bool isValidInstitutionID(const string& institution)
+bool isValidInstitutionID(const string& institution)     // Validate an institutional ID from 80 to 87.
 {
     if (institution.length() != 2 || !isAllDigits(institution))
     {
@@ -759,7 +759,7 @@ bool isValidInstitutionID(const string& institution)
     return value >= 80 && value <= 87;
 }
 
-bool isValidSequentialNumber(const string& sequential)
+bool isValidSequentialNumber(const string& sequential)     // Validate a five-digit sequential number.
 {
     if (sequential.length() != 5 || !isAllDigits(sequential))
     {
@@ -770,7 +770,7 @@ bool isValidSequentialNumber(const string& sequential)
     return value >= 10000 && value <= 99999;
 }
 
-bool isValidReaderName(const string& name)
+bool isValidReaderName(const string& name)     // Validate the reader-name format SURNAME Givenname.
 {
     if (name.empty() || name.length() > 30 || name.back() == ' ')
     {
@@ -795,7 +795,7 @@ bool isValidReaderName(const string& name)
     return true;
 }
 
-char extractReplacementDigit(const string& cardNumber)
+char extractReplacementDigit(const string& cardNumber)     // Extract the replacement digit from a library card.
 {
     if (cardNumber.length() >= 10 &&
         cardNumber[9] >= '1' && cardNumber[9] <= '9')
@@ -809,7 +809,7 @@ char extractReplacementDigit(const string& cardNumber)
 string buildCardNumber(const string& institution,
                        const string& sequential,
                        char reservedLetter,
-                       char replacementDigit)
+                       char replacementDigit)       // Build a library card number and append its check digit.
 {
     string cardWithoutCheck =
         institution + sequential + "J" + reservedLetter + replacementDigit;
@@ -817,7 +817,7 @@ string buildCardNumber(const string& institution,
     return cardWithoutCheck + to_string(calculateCheckDigit(cardWithoutCheck));
 }
 
-bool cardUsedByOther(const string& cardNumber, const string& excludeReaderID)
+bool cardUsedByOther(const string& cardNumber, const string& excludeReaderID)       // Check whether a card is used by another reader.
 {
     for (int i = 0; i < (int)readers.size(); i++)
     {
@@ -831,7 +831,7 @@ bool cardUsedByOther(const string& cardNumber, const string& excludeReaderID)
     return false;
 }
 
-const EBook* findEBook(const string& eBookID)
+const EBook* findEBook(const string& eBookID)      // Search for an eBook by eBook ID.
 {
     for (int i = 0; i < (int)EBOOKS.size(); i++)
     {
@@ -844,7 +844,7 @@ const EBook* findEBook(const string& eBookID)
     return nullptr;
 }
 
-const Gift* findGift(int giftNumber)
+const Gift* findGift(int giftNumber)      // Search for a gift by gift number.
 {
     for (int i = 0; i < (int)GIFTS.size(); i++)
     {
@@ -857,7 +857,7 @@ const Gift* findGift(int giftNumber)
     return nullptr;
 }
 
-void displayReaderRecord(const Reader& reader)
+void displayReaderRecord(const Reader& reader)      // Display one reader account record.
 {
     cout << left
          << setw(12) << "Reader ID"
@@ -876,7 +876,7 @@ void displayReaderRecord(const Reader& reader)
          << setw(8)  << reader.Points << endl;
 }
 
-void displayEBookTable()
+void displayEBookTable()        // Display all available eBooks.
 {
     cout << left
          << setw(10) << "eBook ID"
@@ -892,7 +892,7 @@ void displayEBookTable()
     }
 }
 
-void displayGiftTable()
+void displayGiftTable()      // Display all redeemable gifts.
 {
     cout << left
          << setw(12) << "Gift Number"
@@ -908,7 +908,7 @@ void displayGiftTable()
     }
 }
 
-void displayOutstandingBorrowings(const string& readerID)
+void displayOutstandingBorrowings(const string& readerID)       // Display outstanding borrowing records for a reader.
 {
     cout << left
          << setw(12) << "Reader ID"
@@ -944,7 +944,7 @@ void displayOutstandingBorrowings(const string& readerID)
 void addTransaction(const string& readerID,
                     const string& type,
                     int points,
-                    const string& description)
+                    const string& description)        // Add a redemption or transfer transaction.
 {
     Transaction record;
     record.readerID = readerID;
@@ -956,7 +956,7 @@ void addTransaction(const string& readerID,
     transactions.push_back(record);
 }
 
-void editReaderInformation(const string& readerID)
+void editReaderInformation(const string& readerID)        // R4.1: Edit reader information and library card details.
 {
     int index = findReader(readerID);
 
@@ -1037,7 +1037,7 @@ void editReaderInformation(const string& readerID)
     cout << "Edit failed after 3 invalid attempts.\n";
 }
 
-void updateReadingPoints(const string& readerID)
+void updateReadingPoints(const string& readerID)      // R4.2: Calculate and update the reader's reading points.
 {
     int index = findReader(readerID);
 
@@ -1140,7 +1140,7 @@ void updateReadingPoints(const string& readerID)
     displayReaderRecord(readers[index]);
 }
 
-void createBorrowingRecord(const string& readerID)
+void createBorrowingRecord(const string& readerID)       // R4.3: Create a new eBook borrowing record.
 {
     int index = findReader(readerID);
 
@@ -1186,7 +1186,7 @@ void createBorrowingRecord(const string& readerID)
     cout << "Due Date: " << newRecord.DueDate << endl;
 }
 
-void redeemGift(const string& readerID)
+void redeemGift(const string& readerID)      // R4.4: Redeem reading points for a gift.
 {
     int index = findReader(readerID);
 
@@ -1240,7 +1240,7 @@ void redeemGift(const string& readerID)
     displayReaderRecord(readers[index]);
 }
 
-void transferPoints(const string& readerID)
+void transferPoints(const string& readerID)      // R4.4: Transfer reading points to another reader.
 {
     int sourceIndex = findReader(readerID);
 
@@ -1316,7 +1316,7 @@ void transferPoints(const string& readerID)
     displayReaderRecord(readers[targetIndex]);
 }
 
-void redeemOrTransfer(const string& readerID)
+void redeemOrTransfer(const string& readerID)      // Display the gift redemption and transfer submenu.
 {
     int choice = 0;
 
@@ -1346,7 +1346,7 @@ void redeemOrTransfer(const string& readerID)
     } while (false);
 }
 
-void replaceLibraryCard(const string& readerID)
+void replaceLibraryCard(const string& readerID)      // R4.5: Replace a library card and recalculate its check digit.
 {
     int index = findReader(readerID);
 
@@ -1392,7 +1392,7 @@ void replaceLibraryCard(const string& readerID)
     cout << "New Library Card Number: " << newCardNumber << endl;
 }
 
-void displayReturnSummary(const string& readerID)
+void displayReturnSummary(const string& readerID)      // Display the latest account and outstanding borrowings.
 {
     int index = findReader(readerID);
 
@@ -1409,7 +1409,7 @@ void displayReturnSummary(const string& readerID)
     displayOutstandingBorrowings(readerID);
 }
 
-void R4MainMenu(const string& readerID)
+void R4MainMenu(const string& readerID)      // Display and process the Reader Account Operations menu.
 {
     int choice = 0;
 
@@ -1462,7 +1462,7 @@ void R4MainMenu(const string& readerID)
 }
 
 
-void R4()
+void R4()      // R4: Verify the Reader ID and open the operations menu.
 {
     if (!loaded)
     {
@@ -1487,7 +1487,7 @@ void R4()
     cout << "Reader ID does not exist.\n";
 }
 
-void R5 ()
+void R5 ()      // R5: Generate the borrowing and transaction statement.
 {
     string readerID;
 	cout << "Please enter Reader ID: ";
@@ -1562,7 +1562,7 @@ void R5 ()
 	cout << left << setw(60) << "Non-Fiction Rollover Balance " << ": " << readers[index].NonFiction << endl;
 }
 
-void R6(int &option)
+void R6(int &option)      // R6: Display group members and confirm program exit.
 {
     string ans;
     do
@@ -1596,18 +1596,18 @@ void R6(int &option)
     } while (true);
 }
 
-int main()
+int main()      // Program entry point and main-menu control loop.
 {
     srand(time(0));
 
     int option = 0;
 
     cout << "\n\n";
-    cout << "      ___\n";
-    cout << "     (o o)\n";
-    cout << "    (  V  )\n";
-    cout << "     (___)\n\n";
-    cout << "  Hoot hoot! Welcome to VLM!\n";
+    cout << "      _\n";
+    cout << "    <(^)\n";
+    cout << "   /( 0 )\\\n";
+    cout << "     _ _\n\n";
+    cout << "  Hello! Welcome to VLM!\n";
     cout << "  Books don't read themselves... yet.\n\n";
 
     do
