@@ -1583,16 +1583,16 @@ void R6(int &option)
             cout << "NG Lap Yin     25204013A   A02C\n";
             option = 6;
             cout << "Goodbye!";
-            break;
+            return;
         }
         else if (ans == "N" || ans == "n")
         {
-            option = 1; //option != 6, back to main menu
+            option = 1; 
             break;
         }
         else
         {
-            cout << "Please type your option again!" << endl;
+            cout << "Invalid input. Please enter 'Y'/'y' or 'N'/'n'" << endl;
         }
 
     } while (true);
